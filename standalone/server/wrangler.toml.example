@@ -1,0 +1,28 @@
+# Copy to wrangler.toml and fill in. Free Cloudflare plan is enough.
+name = "intern-portal"
+main = "server/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "intern-portal"
+database_id = "PASTE-ID-FROM-wrangler-d1-create"
+
+[vars]
+ORG_NAME = "Your Organisation"
+SUPPORT_EMAIL = "office@your-organisation.example"   # gets application and exit mails
+ADMIN_EMAILS = "admin@your-organisation.example"      # space or comma separated; these emails can log in as admin
+ALLOWED_ORIGINS = "https://www.your-site.example"     # websites allowed to embed the portal ("*" for any)
+MAIL_PROVIDER = "resend"                              # resend, brevo or mailersend
+MAIL_FROM = "internships@your-organisation.example"   # a sender address you verified with the provider
+# Optional: ORG_SHORT, LOGO_URL, ABOUT, PROGRAMMES, PRIMARY_COLOR, THEME (light/dark/auto), HANDBOOK_URL,
+# AGREEMENT_TEXT, TARGET_HOURS, HOURS_PER_CREDIT, APPLY_FIELDS (JSON)
+
+# Secrets (never put these in this file):
+#   npx wrangler secret put SECRET        any long random text, signs login codes and tokens
+#   npx wrangler secret put MAIL_API_KEY  the key from your mail provider
