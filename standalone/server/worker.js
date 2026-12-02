@@ -23,13 +23,23 @@ const TEST_DEFAULT = {
   2: ['Summarise your whole internship in 5 to 8 lines.', 'List the 3 most useful things you delivered. Why does each one matter?', 'Which of your suggestions was used? How do you know?', 'Pick one day from your work log. What did you learn from it?', 'If the next intern repeats your work, what should they do differently?', 'What did this internship teach you about real work? Please be honest.'],
 };
 function jsonEnv(v, d) { try { const j = JSON.parse(v); return j && typeof j === 'object' ? j : d; } catch { return d; } }
-function fbQs(env) { const j = jsonEnv(env.FEEDBACK_QUESTIONS, null); return Array.isArray(j) && j.length ? j.slice(0, 12).map((x, i) => (Array.isArray(x) ? [t(x[0] || 'q' + i, 20), t(x[1], 300), t(x[2] || '', 300)] : ['q' + i, t(x, 300), ''])).filter((x) => x[1]) : FB_DEFAULT; }
-function testHours(env) { const a = String(env.TEST_HOURS || '60,120').split(/[\s,]+/).map(Number).filter((n) => n > 0).slice(0, 2); return a.length ? a : [60, 120]; }
-function testQs(env, n) { const j = jsonEnv(env.TEST_QUESTIONS, {}); const l = Array.isArray(j[n]) ? j[n].map((q) => t(q, 300)).filter(Boolean).slice(0, 10) : []; return l.length ? l : TEST_DEFAULT[n]; }
+function ovr(env) { return env.__c && typeof env.__c === 'object' ? env.__c : {}; }
+async function loadContent(env) { try { env.__c = JSON.parse((await kvGet(env, 'content')) || '{}') || {}; } catch (e) { env.__c = {}; } }
+function fbQs(env) { const o = ovr(env).feedback; if (Array.isArray(o) && o.length) return o; return fbQs0(env); }
+function fbQs0(env) { const j = jsonEnv(env.FEEDBACK_QUESTIONS, null); return Array.isArray(j) && j.length ? j.slice(0, 12).map((x, i) => (Array.isArray(x) ? [t(x[0] || 'q' + i, 20), t(x[1], 300), t(x[2] || '', 300)] : ['q' + i, t(x, 300), ''])).filter((x) => x[1]) : FB_DEFAULT; }
+function testHours(env) { const o = ovr(env).tests; if (o && Array.isArray(o.hours) && o.hours.length === 2) return o.hours; return testHours0(env); }
+function testHours0(env) { const a = String(env.TEST_HOURS || '60,120').split(/[\s,]+/).map(Number).filter((n) => n > 0).slice(0, 2); return a.length ? a : [60, 120]; }
+function testQs(env, n) { const o = ovr(env).tests; if (o && Array.isArray(o[n]) && o[n].length) return o[n]; return testQs0(env, n); }
+function testQs0(env, n) { const j = jsonEnv(env.TEST_QUESTIONS, {}); const l = Array.isArray(j[n]) ? j[n].map((q) => t(q, 300)).filter(Boolean).slice(0, 10) : []; return l.length ? l : TEST_DEFAULT[n]; }
 const sumHrs = (s) => (s.updates || []).reduce((a, u) => a + Number(u.hrs || 0), 0);
 /* Quiz: replaceable sample. Override with QUIZ_QUESTIONS and QUIZ_GUIDE (JSON) in your own settings. */
 const QUIZ_DEFAULT = {"guide": [{"t": "1. Logging your work", "p": "Log your work on the day you do it. Each entry has a date, the hours (1 to 12), a short title, what you did, and a proof link. Do not log a future date. If you made a mistake, edit the entry instead of adding a second one for the same day."}, {"t": "2. Proof and honesty", "p": "Proof must be a link the reviewer can open, such as a shared document, a page you worked on or a folder of your output. Log only the hours you really worked. Never copy someone else's work as your own. If you are stuck, say so early."}, {"t": "3. Communication", "p": "Use the comment box in the portal or the official support email for questions. Reply to reviewer comments within two working days. Be polite and specific. Tell your reviewer before a long gap in your work."}, {"t": "4. Privacy and safety", "p": "Never share your login code with anyone. Do not put other people's phone numbers, ID numbers or private details in your proof or reports. Do not upload identity documents to the portal. Log out on shared devices."}, {"t": "5. Reports and your college", "p": "When your hours are complete you write a short project report with a link, a summary and what you learned. Your college reviews it and may give marks. The organisation then approves it and issues your certificate. Your college can see your work log and test reports."}], "qs": [{"q": "What goes into every work log entry?", "o": ["Only a title", "Date, hours, title, what you did and a proof link", "A photo of yourself"], "a": 1, "g": "1. Logging your work"}, {"q": "Can you log a date in the future?", "o": ["Yes, to save time", "Only on weekends", "No"], "a": 2, "g": "1. Logging your work"}, {"q": "You made a mistake in an entry. What do you do?", "o": ["Edit that entry", "Add a second entry for the same day", "Ignore it"], "a": 0, "g": "1. Logging your work"}, {"q": "How many hours can one entry carry?", "o": ["1 to 12", "Any number", "Exactly 8"], "a": 0, "g": "1. Logging your work"}, {"q": "What makes a good proof link?", "o": ["A link the reviewer can open and see your output", "A link to a random website", "No link is needed"], "a": 0, "g": "2. Proof and honesty"}, {"q": "How many hours should you log?", "o": ["More than you worked, to finish early", "Only the hours you really worked", "The same every day"], "a": 1, "g": "2. Proof and honesty"}, {"q": "You find useful text online. What do you do?", "o": ["Paste it as your own work", "Use it only with a clear credit and your own words", "Delete your log"], "a": 1, "g": "2. Proof and honesty"}, {"q": "You are stuck on a task for two days. What is best?", "o": ["Say so early and ask for help", "Stay silent", "Stop logging"], "a": 0, "g": "2. Proof and honesty"}, {"q": "Where should you ask questions?", "o": ["The portal comment box or the official support email", "Any personal social media chat", "Nowhere"], "a": 0, "g": "3. Communication"}, {"q": "How soon should you reply to a reviewer comment?", "o": ["Within two working days", "After a month", "Never"], "a": 0, "g": "3. Communication"}, {"q": "You will be away for a week. What do you do?", "o": ["Tell your reviewer before the gap", "Say nothing", "Log fake hours"], "a": 0, "g": "3. Communication"}, {"q": "A good message to a reviewer is:", "o": ["Polite and specific", "Angry", "One word"], "a": 0, "g": "3. Communication"}, {"q": "A friend asks for your login code. You:", "o": ["Share it", "Never share it", "Share half of it"], "a": 1, "g": "4. Privacy and safety"}, {"q": "Can you put other people's phone numbers in your proof?", "o": ["Yes", "Only on Fridays", "No"], "a": 2, "g": "4. Privacy and safety"}, {"q": "Should you upload identity documents to the portal?", "o": ["Yes, always", "No", "Only your college ID"], "a": 1, "g": "4. Privacy and safety"}, {"q": "You finished on a shared computer. What now?", "o": ["Log out", "Leave it open", "Share the code"], "a": 0, "g": "4. Privacy and safety"}, {"q": "What does the project report need?", "o": ["A link, a summary and what you learned", "Only a title", "A photo"], "a": 0, "g": "5. Reports and your college"}, {"q": "Who reviews your report first?", "o": ["Your college", "A stranger", "Nobody"], "a": 0, "g": "5. Reports and your college"}, {"q": "What can your college see?", "o": ["Your work log and test reports", "Your private messages", "Your bank details"], "a": 0, "g": "5. Reports and your college"}, {"q": "When do you get your certificate?", "o": ["After the college and the organisation both approve your report", "On day one", "Never"], "a": 0, "g": "5. Reports and your college"}]};
 function quizDef(env) {
+  const o = ovr(env).quiz;
+  if (o && Array.isArray(o.qs) && o.qs.length) { const z = quizDef0(env); return { ...z, qs: o.qs, guide: Array.isArray(o.guide) ? o.guide : z.guide, pass: Math.min(o.qs.length, Math.max(1, o.pass || z.pass)) }; }
+  return quizDef0(env);
+}
+function quizDef0(env) {
   const g = jsonEnv(env.QUIZ_GUIDE, null), q = jsonEnv(env.QUIZ_QUESTIONS, null);
   const qs = Array.isArray(q) && q.length ? q.slice(0, 50).filter((x) => x && Array.isArray(x.o) && x.o.length >= 2 && Number.isInteger(x.a) && x.a >= 0 && x.a < x.o.length).map((x) => ({ q: t(x.q, 300), o: x.o.slice(0, 5).map((o) => t(o, 200)), a: x.a, g: t(x.g || '', 120) })) : QUIZ_DEFAULT.qs;
   const guide = Array.isArray(g) && g.length ? g.slice(0, 20).map((x) => ({ t: t(x.t, 120), p: t(x.p, 2000) })) : QUIZ_DEFAULT.guide;
@@ -37,6 +47,22 @@ function quizDef(env) {
   const on = String(env.QUIZ_REQUIRED || 'yes').toLowerCase() !== 'no';
   const exempt = String(env.QUIZ_EXEMPT_IDS || '').split(/[\s,]+/).filter(Boolean);
   return { qs, guide, pass, on, exempt };
+}
+function effContent(env) { const z = quizDef(env); return { quiz: { pass: z.pass, guide: z.guide, qs: z.qs }, feedback: fbQs(env), tests: { hours: testHours(env), 1: testQs(env, 1), 2: testQs(env, 2) } }; }
+function cleanContent(c) {
+  const out = {}; c = c && typeof c === 'object' ? c : {};
+  if (c.quiz && Array.isArray(c.quiz.qs)) {
+    const qs = c.quiz.qs.slice(0, 50).map((x) => ({ q: t(x && x.q, 300), o: (Array.isArray(x && x.o) ? x.o : []).slice(0, 5).map((o) => t(o, 200)).filter(Boolean), a: Number(x && x.a), g: t((x && x.g) || '', 120) })).filter((x) => x.q);
+    for (const x of qs) if (x.o.length < 2 || !Number.isInteger(x.a) || x.a < 0 || x.a >= x.o.length) return { error: 'Each question needs 2 to 5 options and one correct answer.' };
+    if (qs.length) { const guide = (Array.isArray(c.quiz.guide) ? c.quiz.guide : []).slice(0, 20).map((x) => ({ t: t(x && x.t, 120), p: t(x && x.p, 2000) })).filter((x) => x.t || x.p); out.quiz = { pass: Math.min(qs.length, Math.max(1, parseInt(c.quiz.pass, 10) || 1)), guide, qs }; }
+  }
+  if (Array.isArray(c.feedback)) { const f = c.feedback.slice(0, 12).map((x, i) => [t(x && x[0], 20) || 'k' + i, t(x && x[1], 300), t((x && x[2]) || '', 300)]).filter((x) => x[1]); if (f.length) out.feedback = f; }
+  if (c.tests && typeof c.tests === 'object') {
+    const h = (Array.isArray(c.tests.hours) ? c.tests.hours : []).map((n) => parseInt(n, 10));
+    const l1 = (Array.isArray(c.tests[1]) ? c.tests[1] : []).slice(0, 10).map((q) => t(q, 300)).filter(Boolean), l2 = (Array.isArray(c.tests[2]) ? c.tests[2] : []).slice(0, 10).map((q) => t(q, 300)).filter(Boolean);
+    if (h.length === 2 && h[0] > 0 && h[1] > h[0] && h[1] <= 1000 && l1.length && l2.length) out.tests = { hours: h, 1: l1, 2: l2 }; else if (h.length) return { error: 'Test hours must be two numbers, the second larger than the first, and each test needs questions.' };
+  }
+  return { out };
 }
 const quizOk = (env, s) => { const z = quizDef(env); return !z.on || !!(s.quiz && s.quiz.pass) || z.exempt.includes(s.id); };
 const cfg = (env) => ({
@@ -187,7 +213,7 @@ async function stateFor(env, me) {
   else { const s = await get(env, me.id); students = s ? [s] : []; if (s && s.college) { const c = await get(env, s.college); if (c) colleges = [{ id: c.id, name: c.name }]; } }
   const admins = me.role === 'admin' ? cfg(env).admins.map((e) => ({ email: e, name: e })) : [];
   const out = { me: { role: me.role === 'intern' ? 'student' : me.role, id: me.id }, students, colleges, admins, app: null };
-  if (me.role === 'admin') out.mail = await mailStats(env);
+  if (me.role === 'admin') { out.mail = await mailStats(env); out.content = effContent(env); }
   return out;
 }
 
@@ -322,6 +348,12 @@ async function act(env, req, me, p) {
       const st = String(pl.status || ''); if (!['approved', 'hold', 'rejected', 'blacklisted'].includes(st)) return fail('Not allowed.');
       stu.status = st; await saveS(stu); await mail(env, stu.email, org + ' application update', 'Your application status is now: ' + st + '.'); break;
     }
+    case 'content': {
+      if (!isAdmin) return fail('Not allowed.');
+      if (pl.reset === true) { await kvSet(env, 'content', '{}'); await loadContent(env); break; }
+      const r = cleanContent(pl.content); if (r.error) return fail(r.error);
+      await kvSet(env, 'content', JSON.stringify(r.out)); await loadContent(env); break;
+    }
     case 'quiz': {
       if (!mine || mine.type !== 'Intern' || !['approved', 'working'].includes(mine.status)) return fail('The quiz is not open for you now.');
       const z = quizDef(env), an = Array.isArray(pl.answers) ? pl.answers : [];
@@ -431,6 +463,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/', cors = corsHeaders(env, req);
     const api = path.startsWith('/api/') ? path.slice(4) : null;
+    if (api !== null) await loadContent(env);
     if (api === null) return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const send = (o, s = 200) => J(o, s, cors);
