@@ -1,0 +1,287 @@
+{
+ "quiz": {
+  "pass": 16,
+  "guide": [
+   {
+    "t": "1. Logging your work",
+    "p": "Log your work on the day you do it. Each entry has a date, the hours (1 to 12), a short title, what you did, and a proof link. Do not log a future date. If you made a mistake, edit the entry instead of adding a second one for the same day."
+   },
+   {
+    "t": "2. Proof and honesty",
+    "p": "Proof must be a link the reviewer can open, such as a shared document, a page you worked on or a folder of your output. Log only the hours you really worked. Never copy someone else's work as your own. If you are stuck, say so early."
+   },
+   {
+    "t": "3. Communication",
+    "p": "Use the comment box in the portal or the official support email for questions. Reply to reviewer comments within two working days. Be polite and specific. Tell your reviewer before a long gap in your work."
+   },
+   {
+    "t": "4. Privacy and safety",
+    "p": "Never share your login code with anyone. Do not put other people's phone numbers, ID numbers or private details in your proof or reports. Do not upload identity documents to the portal. Log out on shared devices."
+   },
+   {
+    "t": "5. Reports and your college",
+    "p": "When your hours are complete you write a short project report with a link, a summary and what you learned. Your college reviews it and may give marks. The organisation then approves it and issues your certificate. Your college can see your work log and test reports."
+   }
+  ],
+  "qs": [
+   {
+    "q": "What goes into every work log entry?",
+    "o": [
+     "Only a title",
+     "Date, hours, title, what you did and a proof link",
+     "A photo of yourself"
+    ],
+    "a": 1,
+    "g": "1. Logging your work"
+   },
+   {
+    "q": "Can you log a date in the future?",
+    "o": [
+     "Yes, to save time",
+     "Only on weekends",
+     "No"
+    ],
+    "a": 2,
+    "g": "1. Logging your work"
+   },
+   {
+    "q": "You made a mistake in an entry. What do you do?",
+    "o": [
+     "Edit that entry",
+     "Add a second entry for the same day",
+     "Ignore it"
+    ],
+    "a": 0,
+    "g": "1. Logging your work"
+   },
+   {
+    "q": "How many hours can one entry carry?",
+    "o": [
+     "1 to 12",
+     "Any number",
+     "Exactly 8"
+    ],
+    "a": 0,
+    "g": "1. Logging your work"
+   },
+   {
+    "q": "What makes a good proof link?",
+    "o": [
+     "A link the reviewer can open and see your output",
+     "A link to a random website",
+     "No link is needed"
+    ],
+    "a": 0,
+    "g": "2. Proof and honesty"
+   },
+   {
+    "q": "How many hours should you log?",
+    "o": [
+     "More than you worked, to finish early",
+     "Only the hours you really worked",
+     "The same every day"
+    ],
+    "a": 1,
+    "g": "2. Proof and honesty"
+   },
+   {
+    "q": "You find useful text online. What do you do?",
+    "o": [
+     "Paste it as your own work",
+     "Use it only with a clear credit and your own words",
+     "Delete your log"
+    ],
+    "a": 1,
+    "g": "2. Proof and honesty"
+   },
+   {
+    "q": "You are stuck on a task for two days. What is best?",
+    "o": [
+     "Say so early and ask for help",
+     "Stay silent",
+     "Stop logging"
+    ],
+    "a": 0,
+    "g": "2. Proof and honesty"
+   },
+   {
+    "q": "Where should you ask questions?",
+    "o": [
+     "The portal comment box or the official support email",
+     "Any personal social media chat",
+     "Nowhere"
+    ],
+    "a": 0,
+    "g": "3. Communication"
+   },
+   {
+    "q": "How soon should you reply to a reviewer comment?",
+    "o": [
+     "Within two working days",
+     "After a month",
+     "Never"
+    ],
+    "a": 0,
+    "g": "3. Communication"
+   },
+   {
+    "q": "You will be away for a week. What do you do?",
+    "o": [
+     "Tell your reviewer before the gap",
+     "Say nothing",
+     "Log fake hours"
+    ],
+    "a": 0,
+    "g": "3. Communication"
+   },
+   {
+    "q": "A good message to a reviewer is:",
+    "o": [
+     "Polite and specific",
+     "Angry",
+     "One word"
+    ],
+    "a": 0,
+    "g": "3. Communication"
+   },
+   {
+    "q": "A friend asks for your login code. You:",
+    "o": [
+     "Share it",
+     "Never share it",
+     "Share half of it"
+    ],
+    "a": 1,
+    "g": "4. Privacy and safety"
+   },
+   {
+    "q": "Can you put other people's phone numbers in your proof?",
+    "o": [
+     "Yes",
+     "Only on Fridays",
+     "No"
+    ],
+    "a": 2,
+    "g": "4. Privacy and safety"
+   },
+   {
+    "q": "Should you upload identity documents to the portal?",
+    "o": [
+     "Yes, always",
+     "No",
+     "Only your college ID"
+    ],
+    "a": 1,
+    "g": "4. Privacy and safety"
+   },
+   {
+    "q": "You finished on a shared computer. What now?",
+    "o": [
+     "Log out",
+     "Leave it open",
+     "Share the code"
+    ],
+    "a": 0,
+    "g": "4. Privacy and safety"
+   },
+   {
+    "q": "What does the project report need?",
+    "o": [
+     "A link, a summary and what you learned",
+     "Only a title",
+     "A photo"
+    ],
+    "a": 0,
+    "g": "5. Reports and your college"
+   },
+   {
+    "q": "Who reviews your report first?",
+    "o": [
+     "Your college",
+     "A stranger",
+     "Nobody"
+    ],
+    "a": 0,
+    "g": "5. Reports and your college"
+   },
+   {
+    "q": "What can your college see?",
+    "o": [
+     "Your work log and test reports",
+     "Your private messages",
+     "Your bank details"
+    ],
+    "a": 0,
+    "g": "5. Reports and your college"
+   },
+   {
+    "q": "When do you get your certificate?",
+    "o": [
+     "After the college and the organisation both approve your report",
+     "On day one",
+     "Never"
+    ],
+    "a": 0,
+    "g": "5. Reports and your college"
+   }
+  ]
+ },
+ "feedback": [
+  [
+   "onboard",
+   "How was your onboarding?",
+   "Think about signing in, the agreement and finding your work. How did it feel?"
+  ],
+  [
+   "culture",
+   "How do you find the work culture here?",
+   ""
+  ],
+  [
+   "first",
+   "How was your first experience of the work?",
+   ""
+  ],
+  [
+   "time",
+   "How long did it take you to understand and complete your first task? Why did it take that long?",
+   ""
+  ],
+  [
+   "reduce",
+   "Can that time be reduced? If yes, how?",
+   ""
+  ],
+  [
+   "stuck",
+   "Did you get stuck anywhere? If yes, what helped you?",
+   ""
+  ],
+  [
+   "better",
+   "What is one thing we can do better for the next interns?",
+   ""
+  ]
+ ],
+ "tests": {
+  "hours": [
+   60,
+   120
+  ],
+  "1": [
+   "List the areas or tasks you have worked on so far. Check your work log.",
+   "Pick one problem or challenge you faced. What was it and how did you handle it?",
+   "From memory, write the standard checks or steps you follow on every task.",
+   "Pick one day from your work log. What did you do that day and what did you find?",
+   "What will you work on next, and how will you do it better?"
+  ],
+  "2": [
+   "Summarise your whole internship in 5 to 8 lines.",
+   "List the 3 most useful things you delivered. Why does each one matter?",
+   "Which of your suggestions was used? How do you know?",
+   "Pick one day from your work log. What did you learn from it?",
+   "If the next intern repeats your work, what should they do differently?",
+   "What did this internship teach you about real work? Please be honest."
+  ]
+ }
+}

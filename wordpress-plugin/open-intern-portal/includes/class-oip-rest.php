@@ -146,7 +146,7 @@ class OIP_Rest {
 	private static function state_for( $me ) {
 		$students = array(); $colleges = array();
 		if ( 'admin' === $me['role'] ) { $students = OIP_DB::find( 'student' ); $colleges = OIP_DB::find( 'college' ); }
-		elseif ( 'college' === $me['role'] ) { $students = OIP_DB::find( 'student', null, $me['id'] ); $c = OIP_DB::get( $me['id'] ); $colleges = $c ? array( $c ) : array(); }
+		elseif ( 'college' === $me['role'] ) { $students = array_map( function ( $x ) { unset( $x['feedback'] ); return $x; }, OIP_DB::find( 'student', null, $me['id'] ) ); $c = OIP_DB::get( $me['id'] ); $colleges = $c ? array( $c ) : array(); }
 		else {
 			$s = OIP_DB::get( $me['id'] ); $students = $s ? array( $s ) : array();
 			if ( $s && ! empty( $s['college'] ) ) { $c = OIP_DB::get( $s['college'] ); if ( $c ) { $colleges = array( array( 'id' => $c['id'], 'name' => $c['name'] ) ); } }
@@ -154,7 +154,7 @@ class OIP_Rest {
 		$admins = array();
 		if ( 'admin' === $me['role'] ) { foreach ( self::admin_emails() as $e ) { $admins[] = array( 'email' => $e, 'name' => $e ); } }
 		$out = array( 'me' => array( 'role' => 'intern' === $me['role'] ? 'student' : $me['role'], 'id' => $me['id'] ), 'students' => $students, 'colleges' => $colleges, 'admins' => $admins, 'app' => null );
-		if ( 'admin' === $me['role'] ) { $out['mail'] = get_option( 'oip_mail_stats', array( 'sent' => 0, 'failed' => 0, 'last_fail' => null ) ); }
+		if ( 'admin' === $me['role'] ) { $out['mail'] = get_option( 'oip_mail_stats', array( 'sent' => 0, 'failed' => 0, 'last_fail' => null ) ); $out['content'] = OIP_Content::effective(); }
 		return $out;
 	}
 
@@ -343,10 +343,67 @@ class OIP_Rest {
 				self::mail( $stu['email'], self::org() . ' application update', 'Your application status is now: ' . $st . '.' );
 				break;
 
+			case 'content':
+				if ( ! $is_admin ) { return self::fail( 'Not allowed.' ); }
+				if ( ! empty( $pl['reset'] ) ) { delete_option( 'oip_content' ); break; }
+				$r = OIP_Content::clean( $pl['content'] ?? array() );
+				if ( isset( $r['error'] ) ) { return self::fail( $r['error'] ); }
+				update_option( 'oip_content', $r['out'], false );
+				break;
+
+			case 'quiz':
+				if ( ! $mine || 'Intern' !== ( $mine['type'] ?? '' ) || ! in_array( $mine['status'], array( 'approved', 'working' ), true ) ) { return self::fail( 'The quiz is not open for you now.' ); }
+				$qz = OIP_Content::effective()['quiz']; $an = is_array( $pl['answers'] ?? null ) ? array_values( $pl['answers'] ) : array();
+				if ( count( $an ) !== count( $qz['qs'] ) ) { return self::fail( 'Answer all questions.' ); }
+				$sc = 0; $wrong = array();
+				foreach ( $qz['qs'] as $i => $q ) { if ( (int) $an[ $i ] === (int) $q['a'] ) { $sc++; } else { $wrong[] = $i; } }
+				$o = is_array( $mine['quiz'] ?? null ) ? $mine['quiz'] : array( 'attempts' => 0 );
+				$o['attempts'] = (int) ( $o['attempts'] ?? 0 ) + 1; $o['score'] = $sc; $o['at'] = gmdate( 'Y-m-d' );
+				if ( $sc >= $qz['pass'] && empty( $o['pass'] ) ) { $o['pass'] = true; $o['passAt'] = gmdate( 'Y-m-d' ); }
+				$mine['quiz'] = $o;
+				OIP_DB::put( $mine['id'], 'student', $mine['email'], $mine['college'], $mine );
+				$out['quiz'] = array( 'score' => $sc, 'total' => count( $qz['qs'] ), 'pass' => $sc >= $qz['pass'], 'wrong' => $wrong );
+				break;
+
+			case 'feedback':
+				if ( ! $mine || 'Intern' !== ( $mine['type'] ?? '' ) || 'working' !== $mine['status'] || empty( $mine['updates'] ) ) { return self::fail( 'Feedback opens after you log your first work.' ); }
+				if ( ! empty( $mine['feedback']['a'] ) ) { return self::fail( 'You already sent this.' ); }
+				$an = array();
+				foreach ( OIP_Content::effective()['feedback'] as $q ) { $v = self::t( $pl[ $q[0] ] ?? '', 600 ); if ( mb_strlen( $v ) < 3 ) { return self::fail( 'Please answer every question. A line or two is enough.' ); } $an[ $q[0] ] = $v; }
+				$mine['feedback'] = array( 'at' => gmdate( 'Y-m-d' ), 'a' => $an );
+				OIP_DB::put( $mine['id'], 'student', $mine['email'], $mine['college'], $mine );
+				break;
+
+			case 'test':
+				if ( ! $mine || 'Intern' !== ( $mine['type'] ?? '' ) || 'working' !== $mine['status'] ) { return self::fail( 'Not allowed.' ); }
+				$hs = OIP_Content::effective()['tests']['hours']; $n = 2 === (int) ( $pl['n'] ?? 1 ) ? 2 : 1; $need = (int) $hs[ $n - 1 ];
+				$tot = 0; foreach ( (array) ( $mine['updates'] ?? array() ) as $u ) { $tot += (float) ( $u['hrs'] ?? 0 ); }
+				$done = (array) ( $mine['tests'] ?? array() ); $has = function ( $k ) use ( $done ) { foreach ( $done as $d ) { if ( (int) $d['n'] === $k ) { return true; } } return false; };
+				if ( 2 === $n && ! $has( 1 ) ) { return self::fail( 'Send the first test first.' ); }
+				if ( $has( $n ) ) { return self::fail( 'You already sent this test.' ); }
+				if ( $tot < $need ) { return self::fail( "This test opens at $need logged hours." ); }
+				$qs = OIP_Content::test_qs( $n ); $an = is_array( $pl['answers'] ?? null ) ? $pl['answers'] : array(); $qa = array();
+				foreach ( $qs as $i => $q ) { $v = mb_substr( sanitize_text_field( (string) ( $an[ 'q' . $i ] ?? '' ) ), 0, 800 ); if ( mb_strlen( $v ) < 10 ) { return self::fail( 'Answer every question, a few lines each. This report goes to your college.' ); } $qa[] = array( 'q' => $q, 'a' => $v ); }
+				$rec = array( 'n' => $n, 'need' => $need, 'at' => gmdate( 'Y-m-d' ), 'hours' => $tot, 'qa' => $qa, 'sent' => '' );
+				$col = ! empty( $mine['college'] ) ? OIP_DB::get( $mine['college'] ) : null;
+				if ( $col ) {
+					$to = array_unique( array_filter( array_map( 'strtolower', array_merge( (array) ( $col['emails'] ?? array() ), array( (string) ( $col['email'] ?? '' ) ) ) ) ) );
+					$body = self::org() . ": $need-hour test report\n\nIntern: {$mine['name']} ({$mine['email']})\nHours logged: $tot\n\n";
+					foreach ( $qa as $i => $x ) { $body .= 'Q' . ( $i + 1 ) . '. ' . $x['q'] . "\n" . $x['a'] . "\n\n"; }
+					$any = false; foreach ( $to as $e ) { if ( self::mail( $e, self::org() . ": $need-hour test report for {$mine['name']}", $body ) ) { $any = true; } }
+					if ( $any ) { $rec['sent'] = gmdate( 'Y-m-d' ); }
+				}
+				$done[] = $rec; $mine['tests'] = $done;
+				OIP_DB::put( $mine['id'], 'student', $mine['email'], $mine['college'], $mine );
+				break;
+
 			case 'alloc':
 				if ( ! $is_admin || ! $stu ) { return self::fail( 'Not allowed.' ); }
 				$work = self::t( $pl['work'] ?? '', 800 ); $start = (string) ( $pl['start'] ?? '' );
 				if ( ! $work || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $start ) ) { return self::fail( 'Add work details and a start date.' ); }
+				if ( ! OIP_Content::quiz_ok( $stu ) ) { return self::fail( 'This intern has not passed the quiz yet.' ); }
+				if ( ! empty( $stu['updates'] ) && empty( $pl['reviewed'] ) ) { return self::fail( 'Confirm that the earlier work proof was reviewed.' ); }
+				if ( ! empty( $stu['work'] ) ) { $pw = (array) ( $stu['prevWork'] ?? array() ); $pw[] = array( 'work' => $stu['work'], 'start' => $stu['start'] ?? '', 'at' => $stu['allocAt'] ?? '' ); $stu['prevWork'] = array_slice( $pw, -20 ); }
 				$stu['work'] = $work; $stu['start'] = $start; $stu['allocAt'] = gmdate( 'Y-m-d' ); $stu['status'] = 'working';
 				OIP_DB::put( $stu['id'], 'student', $stu['email'], $stu['college'], $stu );
 				self::mail( $stu['email'], self::org() . ': your work is allocated', "Work: $work\nStart date: $start" );
