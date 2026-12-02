@@ -1,8 +1,8 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-class OIP_Settings {
-	const OPT = 'oip_settings';
+class ICIP_Settings {
+	const OPT = 'icip_settings';
 
 	public static function defaults() {
 		return array(
@@ -31,15 +31,32 @@ class OIP_Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
-		add_action( 'admin_post_oip_test_mail', array( __CLASS__, 'test_mail' ) );
+		add_action( 'admin_post_icip_test_mail', array( __CLASS__, 'test_mail' ) );
 	}
 
 	public static function menu() {
-		add_options_page( 'Intern Portal', 'Intern Portal', 'manage_options', 'open-intern-portal', array( __CLASS__, 'page' ) );
+		add_options_page( 'Intern Portal', 'Intern Portal', 'manage_options', 'impact-connect-intern-portal', array( __CLASS__, 'page' ) );
 	}
 
 	public static function register() {
-		register_setting( 'oip', self::OPT, array( 'sanitize_callback' => array( __CLASS__, 'sanitize' ) ) );
+		register_setting( 'icip', self::OPT, array( 'type' => 'array', 'sanitize_callback' => array( __CLASS__, 'sanitize' ) ) );
+	}
+
+	/** Clean the apply form field list: plain text for every string, https links only for URLs, numbers and booleans kept, depth and size capped. */
+	private static function clean_fields( $v, $depth = 0 ) {
+		if ( $depth > 4 ) { return null; }
+		if ( is_array( $v ) ) {
+			$o = array();
+			foreach ( array_slice( $v, 0, 200, true ) as $k => $x ) {
+				$k = is_int( $k ) ? $k : sanitize_text_field( (string) $k );
+				$o[ $k ] = self::clean_fields( $x, $depth + 1 );
+			}
+			return $o;
+		}
+		if ( is_bool( $v ) || is_int( $v ) || is_float( $v ) || null === $v ) { return $v; }
+		$v = (string) $v;
+		if ( preg_match( '#^https?://#i', $v ) ) { return esc_url_raw( $v, array( 'https', 'http' ) ); }
+		return mb_substr( sanitize_text_field( $v ), 0, 500 );
 	}
 
 	public static function sanitize( $in ) {
@@ -59,8 +76,8 @@ class OIP_Settings {
 		if ( '' !== $fields ) {
 			$j = json_decode( wp_unslash( $fields ), true );
 			if ( ! is_array( $j ) ) { $j = json_decode( $fields, true ); }
-			if ( is_array( $j ) ) { $o['apply_fields'] = wp_json_encode( $j ); }
-			else { add_settings_error( self::OPT, 'oip_fields', 'The apply form fields are not valid JSON, so they were not saved.' ); $o['apply_fields'] = (string) ( self::get()['apply_fields'] ); }
+			if ( is_array( $j ) ) { $o['apply_fields'] = wp_json_encode( self::clean_fields( $j ) ); }
+			else { add_settings_error( self::OPT, 'icip_fields', 'The apply form fields are not valid JSON, so they were not saved.' ); $o['apply_fields'] = (string) ( self::get()['apply_fields'] ); }
 		} else { $o['apply_fields'] = ''; }
 		return $o;
 	}
@@ -77,24 +94,24 @@ class OIP_Settings {
 
 	public static function test_mail() {
 		if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'Not allowed.' ); }
-		check_admin_referer( 'oip_test_mail' );
+		check_admin_referer( 'icip_test_mail' );
 		$u = wp_get_current_user();
-		$ok = OIP_Rest::mail( $u->user_email, 'Intern Portal test mail', 'If you can read this, your site can send portal mails.' );
-		wp_safe_redirect( add_query_arg( array( 'page' => 'open-intern-portal', 'oip_test' => $ok ? 'sent' : 'failed' ), admin_url( 'options-general.php' ) ) );
+		$ok = ICIP_Rest::mail( $u->user_email, 'Intern Portal test mail', 'If you can read this, your site can send portal mails.' );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'impact-connect-intern-portal', 'icip_test' => $ok ? 'sent' : 'failed' ), admin_url( 'options-general.php' ) ) );
 		exit;
 	}
 
 	public static function page() {
 		if ( ! current_user_can( 'manage_options' ) ) { return; }
 		$s = self::get();
-		echo '<div class="wrap"><h1>Intern Portal</h1><p>Put <code>[intern_portal]</code> on any page. Interns, colleges and admins log in there with an email code.</p>';
+		echo '<div class="wrap"><h1>Intern Portal</h1><p>Put <code>[icip_intern_portal]</code> on any page. Interns, colleges and admins log in there with an email code.</p>';
 		settings_errors( self::OPT );
-		$ms = get_option( 'oip_mail_stats', array( 'sent' => 0, 'failed' => 0, 'last_fail' => null ) );
-		$oip_test = isset( $_GET['oip_test'] ) ? sanitize_key( wp_unslash( $_GET['oip_test'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, no action is taken.
-		if ( $oip_test ) { echo '<div class="notice ' . ( 'sent' === $oip_test ? 'notice-success' : 'notice-error' ) . '"><p>' . ( 'sent' === $oip_test ? 'Test mail handed to WordPress mail. Check your inbox and spam.' : 'WordPress could not send the test mail. Check your mail setup (SMTP plugin).' ) . '</p></div>'; }
-		echo '<p id="oip-mailstat"><b>Mail:</b> ' . (int) $ms['sent'] . ' sent, ' . (int) $ms['failed'] . ' failed' . ( ! empty( $ms['last_fail'] ) ? '. Last failure ' . esc_html( $ms['last_fail']['at'] ) . ' UTC to ' . esc_html( $ms['last_fail']['to'] ) : '' ) . '. "Sent" means WordPress accepted it; inbox delivery depends on your site mail setup.</p>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="oip_test_mail">'; wp_nonce_field( 'oip_test_mail' ); submit_button( 'Send test mail to me', 'secondary', 'submit', false ); echo '</form>';
-		echo '<form method="post" action="options.php">'; settings_fields( 'oip' );
+		$ms = get_option( 'icip_mail_stats', array( 'sent' => 0, 'failed' => 0, 'last_fail' => null ) );
+		$icip_test = isset( $_GET['icip_test'] ) ? sanitize_key( wp_unslash( $_GET['icip_test'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only, no action is taken.
+		if ( $icip_test ) { echo '<div class="notice ' . ( 'sent' === $icip_test ? 'notice-success' : 'notice-error' ) . '"><p>' . ( 'sent' === $icip_test ? 'Test mail handed to WordPress mail. Check your inbox and spam.' : 'WordPress could not send the test mail. Check your mail setup (SMTP plugin).' ) . '</p></div>'; }
+		echo '<p id="icip-mailstat"><b>Mail:</b> ' . (int) $ms['sent'] . ' sent, ' . (int) $ms['failed'] . ' failed' . ( ! empty( $ms['last_fail'] ) ? '. Last failure ' . esc_html( $ms['last_fail']['at'] ) . ' UTC to ' . esc_html( $ms['last_fail']['to'] ) : '' ) . '. "Sent" means WordPress accepted it; inbox delivery depends on your site mail setup.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="icip_test_mail">'; wp_nonce_field( 'icip_test_mail' ); submit_button( 'Send test mail to me', 'secondary', 'submit', false ); echo '</form>';
+		echo '<form method="post" action="options.php">'; settings_fields( 'icip' );
 		echo '<h2>Organisation</h2><table class="form-table">';
 		self::row( 'Organisation name', 'org_name', $s['org_name'] );
 		self::row( 'Short name', 'org_short', $s['org_short'], 'text', 'Used in sentences. Leave empty to use the full name.' );

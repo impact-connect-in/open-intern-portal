@@ -2,14 +2,14 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 /* Quiz, guide, day-1 feedback and hour-test questions. The neutral defaults live in content-default.json.
- * Admins edit them in the portal (Quiz tab). Edits are stored in the option oip_content. The answer key never leaves the server. */
-class OIP_Content {
+ * Admins edit them in the portal (Quiz tab). Edits are stored in the option icip_content. The answer key never leaves the server. */
+class ICIP_Content {
 	public static function defaults() {
 		static $d = null;
-		if ( null === $d ) { $d = json_decode( (string) file_get_contents( OIP_DIR . 'includes/content-default.json' ), true ); }
+		if ( null === $d ) { $d = json_decode( (string) file_get_contents( ICIP_DIR . 'includes/content-default.json' ), true ); }
 		return $d;
 	}
-	public static function stored() { $o = get_option( 'oip_content', array() ); return is_array( $o ) ? $o : array(); }
+	public static function stored() { $o = get_option( 'icip_content', array() ); return is_array( $o ) ? $o : array(); }
 	private static function tx( $v, $n ) { return mb_substr( sanitize_text_field( (string) $v ), 0, $n ); }
 
 	public static function effective() {
@@ -18,12 +18,12 @@ class OIP_Content {
 		if ( ! empty( $o['quiz']['qs'] ) ) { $c['quiz'] = $o['quiz']; }
 		if ( ! empty( $o['feedback'] ) ) { $c['feedback'] = $o['feedback']; }
 		if ( ! empty( $o['tests'] ) ) { $c['tests'] = $o['tests']; }
-		$c['quiz'] = apply_filters( 'oip_quiz', $c['quiz'] );
+		$c['quiz'] = apply_filters( 'icip_quiz', $c['quiz'] );
 		$c['quiz']['pass'] = min( count( $c['quiz']['qs'] ), max( 1, (int) $c['quiz']['pass'] ) );
 		return $c;
 	}
-	public static function quiz_required() { return (bool) apply_filters( 'oip_quiz_required', true ); }
-	public static function exempt_ids() { return (array) apply_filters( 'oip_quiz_exempt_ids', array() ); }
+	public static function quiz_required() { return (bool) apply_filters( 'icip_quiz_required', true ); }
+	public static function exempt_ids() { return (array) apply_filters( 'icip_quiz_exempt_ids', array() ); }
 	public static function quiz_ok( $s ) { return ! self::quiz_required() || ! empty( $s['quiz']['pass'] ) || in_array( $s['id'] ?? '', self::exempt_ids(), true ); }
 
 	/* What the browser may see: no answer key. */

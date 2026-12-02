@@ -1,4 +1,4 @@
-=== Open Intern Portal ===
+=== Impact Connect Intern Portal ===
 Contributors: silasantosh
 Tags: internship, interns, students, certificates, nonprofit
 Requires at least: 6.2
@@ -12,7 +12,7 @@ A free internship module: interns apply and log daily work, colleges and admins 
 
 == Description ==
 
-Open Intern Portal gives any organisation a simple internship desk inside WordPress. Put one shortcode on a page and three groups of people each get their own screen:
+Impact Connect Intern Portal gives any organisation a simple internship desk inside WordPress. Put one shortcode on a page and three groups of people each get their own screen:
 
 * **Interns** apply, sign the student agreement, take a short orientation course, log hours and work with a proof link, and send a project report.
 * **Colleges** log in with their email and a College ID, approve the agreement, add students, comment on daily work, review the intern and add marks.
@@ -34,7 +34,7 @@ Sample people and data only appear if you switch on demo mode.
 1. Upload the plugin zip in Plugins > Add New > Upload Plugin, then activate it.
 2. Open Settings > Intern Portal. Set your organisation name, support email and admin emails (one per line).
 3. Click "Send test mail to me". If it fails, install an SMTP plugin and set a proper From address.
-4. Add the shortcode `[intern_portal]` to a page and open it.
+4. Add the shortcode `[icip_intern_portal]` to a page and open it.
 5. Log in as admin with one of the admin emails, add a college, and share its College ID.
 
 == Frequently Asked Questions ==
@@ -46,10 +46,14 @@ No. Interns, colleges and admins log in on the portal page with an emailed code.
 The plugin uses WordPress mail. Check the test mail on the settings page, your spam folder, and your SMTP, SPF and DKIM setup.
 
 = Is data deleted when I remove the plugin? =
-No, unless you add `define( 'OIP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
+No, unless you add `define( 'ICIP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 = Does it call any outside service? =
 No. It loads no remote scripts, fonts or images. The apply form only has plain help links that the person can choose to click.
+
+== Source code ==
+
+The full, human-readable source is public: https://github.com/impact-connect-in/open-intern-portal (the front-end is in `standalone/app`, the WordPress plugin in `wordpress-plugin`). `assets/portal.js` is not minified or compiled by any tool. It is the plain `prelude.js` and `portal.src.js` files from that repository joined into one file (`node standalone/build.mjs`). It uses no third-party libraries.
 
 == Screenshots ==
 
@@ -63,6 +67,7 @@ No. It loads no remote scripts, fonts or images. The apply form only has plain h
 
 = 0.1.0 =
 * First release.
+* Name and prefix are `icip` / Impact Connect Intern Portal.
 
 == Upgrade Notice ==
 

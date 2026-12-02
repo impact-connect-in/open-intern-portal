@@ -2,8 +2,8 @@
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- the plugin stores its own records in its own custom tables; there is no core API for that.
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-class OIP_DB {
-	public static function t( $name ) { global $wpdb; return $wpdb->prefix . 'oip_' . $name; }
+class ICIP_DB {
+	public static function t( $name ) { global $wpdb; return $wpdb->prefix . 'icip_' . $name; }
 
 	public static function install() {
 		global $wpdb;

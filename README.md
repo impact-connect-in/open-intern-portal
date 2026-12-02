@@ -1,4 +1,4 @@
-# Open Intern Portal
+# Impact Connect Intern Portal
 
 A free internship module for organisations. Interns apply and log daily work. Colleges review. Admins approve, allocate work and issue certificates. Login is an email code: no passwords, no user accounts to manage.
 
@@ -7,7 +7,7 @@ Two ways to run it, same screens:
 | Way | For | Folder |
 |---|---|---|
 | **Standalone** (Cloudflare Worker + D1 database) | Any website: plain HTML, React, Angular, Next.js, Cloudflare Pages | [`standalone/`](standalone) |
-| **WordPress plugin** | WordPress sites, shortcode `[intern_portal]` | [`wordpress-plugin/`](wordpress-plugin) |
+| **WordPress plugin** | WordPress sites, shortcode `[icip_intern_portal]` | [`wordpress-plugin/`](wordpress-plugin) |
 
 ![Login screen, light and dark, 390 px wide](screenshots/login.png)
 
