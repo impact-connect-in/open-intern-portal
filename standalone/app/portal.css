@@ -126,3 +126,6 @@ button.pt-link{display:inline;min-height:0;width:auto;margin:0;padding:0;border:
 .pt .pt-seg{flex-wrap:nowrap!important;overflow:visible!important}.pt .pt-seg button{flex:1 1 0;min-width:0;padding:0 2px!important;font-size:13px!important}
 
 .pt-i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block}.pt-tabs button span .pt-i{width:22px;height:22px}.pt-hero-i .pt-i{width:28px;height:28px;color:#fff}.pt-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}.pt-seg button .pt-i{width:18px;height:18px}.pt-next>span .pt-i{width:20px;height:20px}
+.pt label.pt-ck{display:flex;gap:10px;align-items:flex-start;text-align:left;margin:8px 0}
+.pt label.pt-ck input[type=radio],.pt label.pt-ck input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;margin:1px 0 0;padding:0}
+.pt fieldset.pt-qz legend{padding:0;font-size:16px}

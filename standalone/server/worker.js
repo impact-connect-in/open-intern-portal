@@ -17,6 +17,28 @@ async function hash(env, v) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SECRET || 'change-me'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(v)));
 }
+const FB_DEFAULT = [['onboard', 'How was your onboarding?', 'Think about signing in, the agreement and finding your work. How did it feel?'], ['culture', 'How do you find the work culture here?', ''], ['first', 'How was your first experience of the work?', ''], ['time', 'How long did it take you to understand and complete your first task? Why did it take that long?', ''], ['reduce', 'Can that time be reduced? If yes, how?', ''], ['stuck', 'Did you get stuck anywhere? If yes, what helped you?', ''], ['better', 'What is one thing we can do better for the next interns?', '']];
+const TEST_DEFAULT = {
+  1: ['List the areas or tasks you have worked on so far. Check your work log.', 'Pick one problem or challenge you faced. What was it and how did you handle it?', 'From memory, write the standard checks or steps you follow on every task.', 'Pick one day from your work log. What did you do that day and what did you find?', 'What will you work on next, and how will you do it better?'],
+  2: ['Summarise your whole internship in 5 to 8 lines.', 'List the 3 most useful things you delivered. Why does each one matter?', 'Which of your suggestions was used? How do you know?', 'Pick one day from your work log. What did you learn from it?', 'If the next intern repeats your work, what should they do differently?', 'What did this internship teach you about real work? Please be honest.'],
+};
+function jsonEnv(v, d) { try { const j = JSON.parse(v); return j && typeof j === 'object' ? j : d; } catch { return d; } }
+function fbQs(env) { const j = jsonEnv(env.FEEDBACK_QUESTIONS, null); return Array.isArray(j) && j.length ? j.slice(0, 12).map((x, i) => (Array.isArray(x) ? [t(x[0] || 'q' + i, 20), t(x[1], 300), t(x[2] || '', 300)] : ['q' + i, t(x, 300), ''])).filter((x) => x[1]) : FB_DEFAULT; }
+function testHours(env) { const a = String(env.TEST_HOURS || '60,120').split(/[\s,]+/).map(Number).filter((n) => n > 0).slice(0, 2); return a.length ? a : [60, 120]; }
+function testQs(env, n) { const j = jsonEnv(env.TEST_QUESTIONS, {}); const l = Array.isArray(j[n]) ? j[n].map((q) => t(q, 300)).filter(Boolean).slice(0, 10) : []; return l.length ? l : TEST_DEFAULT[n]; }
+const sumHrs = (s) => (s.updates || []).reduce((a, u) => a + Number(u.hrs || 0), 0);
+/* Quiz: replaceable sample. Override with QUIZ_QUESTIONS and QUIZ_GUIDE (JSON) in your own settings. */
+const QUIZ_DEFAULT = {"guide": [{"t": "1. Logging your work", "p": "Log your work on the day you do it. Each entry has a date, the hours (1 to 12), a short title, what you did, and a proof link. Do not log a future date. If you made a mistake, edit the entry instead of adding a second one for the same day."}, {"t": "2. Proof and honesty", "p": "Proof must be a link the reviewer can open, such as a shared document, a page you worked on or a folder of your output. Log only the hours you really worked. Never copy someone else's work as your own. If you are stuck, say so early."}, {"t": "3. Communication", "p": "Use the comment box in the portal or the official support email for questions. Reply to reviewer comments within two working days. Be polite and specific. Tell your reviewer before a long gap in your work."}, {"t": "4. Privacy and safety", "p": "Never share your login code with anyone. Do not put other people's phone numbers, ID numbers or private details in your proof or reports. Do not upload identity documents to the portal. Log out on shared devices."}, {"t": "5. Reports and your college", "p": "When your hours are complete you write a short project report with a link, a summary and what you learned. Your college reviews it and may give marks. The organisation then approves it and issues your certificate. Your college can see your work log and test reports."}], "qs": [{"q": "What goes into every work log entry?", "o": ["Only a title", "Date, hours, title, what you did and a proof link", "A photo of yourself"], "a": 1, "g": "1. Logging your work"}, {"q": "Can you log a date in the future?", "o": ["Yes, to save time", "Only on weekends", "No"], "a": 2, "g": "1. Logging your work"}, {"q": "You made a mistake in an entry. What do you do?", "o": ["Edit that entry", "Add a second entry for the same day", "Ignore it"], "a": 0, "g": "1. Logging your work"}, {"q": "How many hours can one entry carry?", "o": ["1 to 12", "Any number", "Exactly 8"], "a": 0, "g": "1. Logging your work"}, {"q": "What makes a good proof link?", "o": ["A link the reviewer can open and see your output", "A link to a random website", "No link is needed"], "a": 0, "g": "2. Proof and honesty"}, {"q": "How many hours should you log?", "o": ["More than you worked, to finish early", "Only the hours you really worked", "The same every day"], "a": 1, "g": "2. Proof and honesty"}, {"q": "You find useful text online. What do you do?", "o": ["Paste it as your own work", "Use it only with a clear credit and your own words", "Delete your log"], "a": 1, "g": "2. Proof and honesty"}, {"q": "You are stuck on a task for two days. What is best?", "o": ["Say so early and ask for help", "Stay silent", "Stop logging"], "a": 0, "g": "2. Proof and honesty"}, {"q": "Where should you ask questions?", "o": ["The portal comment box or the official support email", "Any personal social media chat", "Nowhere"], "a": 0, "g": "3. Communication"}, {"q": "How soon should you reply to a reviewer comment?", "o": ["Within two working days", "After a month", "Never"], "a": 0, "g": "3. Communication"}, {"q": "You will be away for a week. What do you do?", "o": ["Tell your reviewer before the gap", "Say nothing", "Log fake hours"], "a": 0, "g": "3. Communication"}, {"q": "A good message to a reviewer is:", "o": ["Polite and specific", "Angry", "One word"], "a": 0, "g": "3. Communication"}, {"q": "A friend asks for your login code. You:", "o": ["Share it", "Never share it", "Share half of it"], "a": 1, "g": "4. Privacy and safety"}, {"q": "Can you put other people's phone numbers in your proof?", "o": ["Yes", "Only on Fridays", "No"], "a": 2, "g": "4. Privacy and safety"}, {"q": "Should you upload identity documents to the portal?", "o": ["Yes, always", "No", "Only your college ID"], "a": 1, "g": "4. Privacy and safety"}, {"q": "You finished on a shared computer. What now?", "o": ["Log out", "Leave it open", "Share the code"], "a": 0, "g": "4. Privacy and safety"}, {"q": "What does the project report need?", "o": ["A link, a summary and what you learned", "Only a title", "A photo"], "a": 0, "g": "5. Reports and your college"}, {"q": "Who reviews your report first?", "o": ["Your college", "A stranger", "Nobody"], "a": 0, "g": "5. Reports and your college"}, {"q": "What can your college see?", "o": ["Your work log and test reports", "Your private messages", "Your bank details"], "a": 0, "g": "5. Reports and your college"}, {"q": "When do you get your certificate?", "o": ["After the college and the organisation both approve your report", "On day one", "Never"], "a": 0, "g": "5. Reports and your college"}]};
+function quizDef(env) {
+  const g = jsonEnv(env.QUIZ_GUIDE, null), q = jsonEnv(env.QUIZ_QUESTIONS, null);
+  const qs = Array.isArray(q) && q.length ? q.slice(0, 50).filter((x) => x && Array.isArray(x.o) && x.o.length >= 2 && Number.isInteger(x.a) && x.a >= 0 && x.a < x.o.length).map((x) => ({ q: t(x.q, 300), o: x.o.slice(0, 5).map((o) => t(o, 200)), a: x.a, g: t(x.g || '', 120) })) : QUIZ_DEFAULT.qs;
+  const guide = Array.isArray(g) && g.length ? g.slice(0, 20).map((x) => ({ t: t(x.t, 120), p: t(x.p, 2000) })) : QUIZ_DEFAULT.guide;
+  const pass = Math.min(qs.length, Math.max(1, parseInt(env.QUIZ_PASS || '16', 10) || 16));
+  const on = String(env.QUIZ_REQUIRED || 'yes').toLowerCase() !== 'no';
+  const exempt = String(env.QUIZ_EXEMPT_IDS || '').split(/[\s,]+/).filter(Boolean);
+  return { qs, guide, pass, on, exempt };
+}
+const quizOk = (env, s) => { const z = quizDef(env); return !z.on || !!(s.quiz && s.quiz.pass) || z.exempt.includes(s.id); };
 const cfg = (env) => ({
   org: env.ORG_NAME || 'Your Organisation', short: env.ORG_SHORT || env.ORG_NAME || 'Your Organisation',
   support: env.SUPPORT_EMAIL || '', admins: String(env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,]+/).filter(Boolean),
@@ -26,7 +48,7 @@ function publicConfig(env) {
   const c = cfg(env); const o = {
     orgName: c.org, orgShort: c.short, supportEmail: c.support, logoUrl: env.LOGO_URL || '', about: env.ABOUT || '', programmes: env.PROGRAMMES || '',
     primaryColor: env.PRIMARY_COLOR || '#0b6aa2', theme: env.THEME || 'auto', handbookUrl: env.HANDBOOK_URL || '', handbookTitle: env.HANDBOOK_TITLE || '',
-    handbookLine: env.HANDBOOK_LINE || '', agreementText: env.AGREEMENT_TEXT || '', targetHours: c.target, hoursPerCredit: c.hpc,
+    handbookLine: env.HANDBOOK_LINE || '', agreementText: env.AGREEMENT_TEXT || '', targetHours: c.target, hoursPerCredit: c.hpc, quiz: (() => { const z = quizDef(env); return { on: z.on, pass: z.pass, guide: z.guide, qs: z.qs.map((x) => ({ q: x.q, o: x.o, g: x.g })) }; })(), feedbackQuestions: fbQs(env), testHours: testHours(env), testQuestions: { 1: testQs(env, 1), 2: testQs(env, 2) },
   };
   if (env.APPLY_FIELDS) { try { o.applyFields = JSON.parse(env.APPLY_FIELDS); } catch (e) { /* ignore bad JSON */ } }
   if (o.theme === 'auto') delete o.theme;
@@ -161,7 +183,7 @@ async function logout(env, req) {
 async function stateFor(env, me) {
   let students = [], colleges = [];
   if (me.role === 'admin') { students = await find(env, 'student'); colleges = await find(env, 'college'); }
-  else if (me.role === 'college') { students = await find(env, 'student', null, me.id); const c = await get(env, me.id); colleges = c ? [c] : []; }
+  else if (me.role === 'college') { students = (await find(env, 'student', null, me.id)).map((x) => { const y = { ...x }; delete y.feedback; return y; }); const c = await get(env, me.id); colleges = c ? [c] : []; }
   else { const s = await get(env, me.id); students = s ? [s] : []; if (s && s.college) { const c = await get(env, s.college); if (c) colleges = [{ id: c.id, name: c.name }]; } }
   const admins = me.role === 'admin' ? cfg(env).admins.map((e) => ({ email: e, name: e })) : [];
   const out = { me: { role: me.role === 'intern' ? 'student' : me.role, id: me.id }, students, colleges, admins, app: null };
@@ -300,9 +322,22 @@ async function act(env, req, me, p) {
       const st = String(pl.status || ''); if (!['approved', 'hold', 'rejected', 'blacklisted'].includes(st)) return fail('Not allowed.');
       stu.status = st; await saveS(stu); await mail(env, stu.email, org + ' application update', 'Your application status is now: ' + st + '.'); break;
     }
+    case 'quiz': {
+      if (!mine || mine.type !== 'Intern' || !['approved', 'working'].includes(mine.status)) return fail('The quiz is not open for you now.');
+      const z = quizDef(env), an = Array.isArray(pl.answers) ? pl.answers : [];
+      if (an.length !== z.qs.length) return fail('Answer all questions.');
+      let sc = 0; const wrong = []; z.qs.forEach((x, i) => { if (Number(an[i]) === x.a) sc++; else wrong.push(i); });
+      const o = mine.quiz || { attempts: 0 }; o.attempts = (o.attempts || 0) + 1; o.score = sc; o.at = today();
+      if (sc >= z.pass && !o.pass) { o.pass = true; o.passAt = today(); }
+      mine.quiz = o; await saveS(mine);
+      out.quiz = { score: sc, total: z.qs.length, pass: sc >= z.pass, wrong }; break;
+    }
     case 'alloc': {
       if (!isAdmin || !stu) return fail('Not allowed.');
       const work = t(pl.work, 800), start = String(pl.start || ''); if (!work || !/^\d{4}-\d{2}-\d{2}$/.test(start)) return fail('Add work details and a start date.');
+      if (!quizOk(env, stu)) return fail('This intern has not passed the quiz yet.');
+      if ((stu.updates || []).length && pl.reviewed !== true) return fail('Confirm that the earlier work proof was reviewed.');
+      if (stu.work) stu.prevWork = [...(stu.prevWork || []), { work: stu.work, start: stu.start, at: stu.allocAt || '' }].slice(-20);
       Object.assign(stu, { work, start, allocAt: today(), status: 'working' }); await saveS(stu);
       await mail(env, stu.email, org + ': your work is allocated', `Work: ${work}\nStart date: ${start}`); break;
     }
@@ -320,6 +355,30 @@ async function act(env, req, me, p) {
       stu['rev' + w] = { rating: rt, note, date: today() };
       if (stu.revA && (stu.revC || !stu.college)) { stu.status = 'report'; await mail(env, stu.email, org + ': write your project report', 'Both reviews are in. You can now write your project report.'); }
       await saveS(stu); break;
+    }
+    case 'feedback': {
+      if (!mine || mine.type !== 'Intern' || mine.status !== 'working' || !(mine.updates || []).length) return fail('Feedback opens after you log your first work.');
+      if (mine.feedback && mine.feedback.a) return fail('You already sent this.');
+      const an = {}; for (const [k] of fbQs(env)) { const v = t(pl[k], 600); if (v.length < 3) return fail('Please answer every question. A line or two is enough.'); an[k] = v; }
+      mine.feedback = { at: today(), a: an }; await saveS(mine); break;
+    }
+    case 'test': {
+      if (!mine || mine.type !== 'Intern' || mine.status !== 'working') return fail('Not allowed.');
+      const hs = testHours(env), n = Number(pl.n) === 2 ? 2 : 1, need = hs[n - 1] || hs[0], tot = sumHrs(mine), done = mine.tests || [];
+      if (n === 2 && !done.some((x) => x.n === 1)) return fail('Send the first test first.');
+      if (done.some((x) => x.n === n)) return fail('You already sent this test.');
+      if (tot < need) return fail(`This test opens at ${need} logged hours.`);
+      const qs = testQs(env, n), qa = [], an = pl.answers && typeof pl.answers === 'object' ? pl.answers : {};
+      for (let i = 0; i < qs.length; i++) { const v = t(an['q' + i], 800); if (v.length < 10) return fail('Answer every question, a few lines each. This report goes to your college.'); qa.push({ q: qs[i], a: v }); }
+      const rec = { n, need, at: today(), hours: tot, qa, sent: '' };
+      const col = mine.college ? await get(env, mine.college) : null;
+      if (col) {
+        const to = [...new Set([...(col.emails || []), col.email].map((e) => String(e || '').toLowerCase()).filter(Boolean))];
+        const body = `${org}: ${need}-hour test report\n\nIntern: ${mine.name} (${mine.email})\nHours logged: ${tot}\n\n` + qa.map((x, i) => `Q${i + 1}. ${x.q}\n${x.a}`).join('\n\n');
+        let any = false; for (const e of to) { try { if (await mail(env, e, `${org}: ${need}-hour test report for ${mine.name}`, body)) any = true; } catch {} }
+        if (any) rec.sent = today();
+      }
+      mine.tests = [...done, rec]; await saveS(mine); break;
     }
     case 'rep': {
       if (!mine || mine.status !== 'report') return fail('Not allowed.');
