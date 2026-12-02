@@ -301,7 +301,7 @@ class OIP_Rest {
 			case 'logo':
 				$c = 'college' === $me['role'] ? OIP_DB::get( $me['id'] ) : ( $is_admin ? OIP_DB::get( (string) ( $pl['college_id'] ?? '' ) ) : null );
 				$d = (string) ( $pl['data'] ?? '' );
-				if ( ! $c || strlen( $d ) > 150000 || ! preg_match( '#^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$#', $d ) ) { return self::fail( 'Use a small PNG or JPEG logo.' ); }
+				if ( ! $c || strlen( $d ) > 150000 || ! preg_match( '#^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$#', $d ) ) { return self::fail( 'Use a PNG or JPEG logo under 150 KB.' ); }
 				$c['logo'] = $d; OIP_DB::put( $c['id'], 'college', $c['email'], '', $c );
 				break;
 

@@ -266,7 +266,7 @@ async function act(env, req, me, p) {
     }
     case 'logo': {
       const c = me.role === 'college' ? await get(env, me.id) : isAdmin ? await get(env, String(pl.college_id || '')) : null, d = String(pl.data || '');
-      if (!c || d.length > 150000 || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d)) return fail('Use a small PNG or JPEG logo.');
+      if (!c || d.length > 150000 || !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(d)) return fail('Use a PNG or JPEG logo under 150 KB.');
       c.logo = d; await saveC(c); break;
     }
     case 'cver': case 'cunver': case 'csusp': {

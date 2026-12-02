@@ -48,6 +48,6 @@ The standalone page is `standalone/app/*`; `node build.mjs` (inside `standalone/
 - [SECURITY.md](SECURITY.md)
 
 ## Licence
-MIT, see [LICENSE](LICENSE). Chosen over Apache-2.0 because it is the simplest, it matches the WordPress plugin listing, and it is easy for small organisations to adopt.
+MIT, see [LICENSE](LICENSE). Chosen over Apache-2.0 because it is the simplest, it matches the WordPress plugin listing, and it is easy for local and growing organisations to adopt.
 
 Started by Santosh at [Impact Connect](https://impact-connect.in).
