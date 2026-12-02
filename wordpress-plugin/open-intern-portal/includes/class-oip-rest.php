@@ -148,7 +148,7 @@ class OIP_Rest {
 		if ( 'admin' === $me['role'] ) { $students = OIP_DB::find( 'student' ); $colleges = OIP_DB::find( 'college' ); }
 		elseif ( 'college' === $me['role'] ) { $students = array_map( function ( $x ) { unset( $x['feedback'] ); return $x; }, OIP_DB::find( 'student', null, $me['id'] ) ); $c = OIP_DB::get( $me['id'] ); $colleges = $c ? array( $c ) : array(); }
 		else {
-			$s = OIP_DB::get( $me['id'] ); $students = $s ? array( $s ) : array();
+			$s = OIP_DB::get( $me['id'] ); if ( $s && 'Intern' === ( $s['type'] ?? '' ) && ! OIP_Content::quiz_ok( $s ) ) { unset( $s['work'], $s['prevWork'], $s['pprog'] ); $s['wkLocked'] = true; } $students = $s ? array( $s ) : array();
 			if ( $s && ! empty( $s['college'] ) ) { $c = OIP_DB::get( $s['college'] ); if ( $c ) { $colleges = array( array( 'id' => $c['id'], 'name' => $c['name'] ) ); } }
 		}
 		$admins = array();

@@ -210,7 +210,7 @@ async function stateFor(env, me) {
   let students = [], colleges = [];
   if (me.role === 'admin') { students = await find(env, 'student'); colleges = await find(env, 'college'); }
   else if (me.role === 'college') { students = (await find(env, 'student', null, me.id)).map((x) => { const y = { ...x }; delete y.feedback; return y; }); const c = await get(env, me.id); colleges = c ? [c] : []; }
-  else { const s = await get(env, me.id); students = s ? [s] : []; if (s && s.college) { const c = await get(env, s.college); if (c) colleges = [{ id: c.id, name: c.name }]; } }
+  else { let s = await get(env, me.id); if (s && s.type === 'Intern' && !quizOk(env, s)) { s = { ...s, wkLocked: true }; delete s.work; delete s.prevWork; delete s.pprog; } students = s ? [s] : []; if (s && s.college) { const c = await get(env, s.college); if (c) colleges = [{ id: c.id, name: c.name }]; } }
   const admins = me.role === 'admin' ? cfg(env).admins.map((e) => ({ email: e, name: e })) : [];
   const out = { me: { role: me.role === 'intern' ? 'student' : me.role, id: me.id }, students, colleges, admins, app: null };
   if (me.role === 'admin') { out.mail = await mailStats(env); out.content = effContent(env); }
