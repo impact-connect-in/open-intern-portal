@@ -235,7 +235,8 @@ async function act(env, req, me, p) {
       const ups = mine.updates || []; const found = ups.findIndex((u) => u.date === date);
       if (a === 'upd' && found >= 0) return fail('You already logged this date.');
       if (a === 'edt' && found < 0) return fail('That entry was not found.');
-      const entry = { date, hrs, title, done, proof: { link } };
+      const tcRaw = String(pl.tc == null ? '' : pl.tc).trim(); if (tcRaw !== '' && (!/^\d{1,3}$/.test(tcRaw) || Number(tcRaw) > 200)) return fail('Test cases must be a whole number from 0 to 200.');
+      const entry = { date, hrs, title, done, proof: { link } }; if (tcRaw !== '') entry.tc = Number(tcRaw);
       if (a === 'edt') { const old = ups[found]; entry.cm = old.cm || []; entry.h = [...(old.h || []), { at: today(), hrs: old.hrs || 0, title: old.title || '', done: old.done || '' }]; ups[found] = entry; } else ups.push(entry);
       ups.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)); mine.updates = ups; await saveS(mine); break;
     }

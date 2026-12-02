@@ -187,7 +187,10 @@ class OIP_Rest {
 				foreach ( $ups as $i => $u ) { if ( ( $u['date'] ?? '' ) === $date ) { $found = $i; } }
 				if ( 'upd' === $a && $found >= 0 ) { return self::fail( 'You already logged this date.' ); }
 				if ( 'edt' === $a && $found < 0 ) { return self::fail( 'That entry was not found.' ); }
+				$tc_raw = trim( (string) ( $pl['tc'] ?? '' ) );
+				if ( '' !== $tc_raw && ( ! preg_match( '/^\d{1,3}$/', $tc_raw ) || (int) $tc_raw > 200 ) ) { return self::fail( 'Test cases must be a whole number from 0 to 200.' ); }
 				$entry = array( 'date' => $date, 'hrs' => $hrs, 'title' => $title, 'done' => $done, 'proof' => array( 'link' => $link ) );
+				if ( '' !== $tc_raw ) { $entry['tc'] = (int) $tc_raw; }
 				if ( 'edt' === $a ) { $old = $ups[ $found ]; $entry['cm'] = $old['cm'] ?? array(); $entry['h'] = array_merge( (array) ( $old['h'] ?? array() ), array( array( 'at' => gmdate( 'Y-m-d' ), 'hrs' => $old['hrs'] ?? 0, 'title' => $old['title'] ?? '', 'done' => $old['done'] ?? '' ) ) ); $ups[ $found ] = $entry; }
 				else { $ups[] = $entry; }
 				usort( $ups, function ( $x, $y ) { return strcmp( $x['date'], $y['date'] ); } );
