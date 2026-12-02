@@ -24,6 +24,7 @@ class OIP_Shortcode {
 			'targetHours'  => (int) $s['target_hours'],
 			'hoursPerCredit' => (int) $s['hours_per_credit'],
 		);
+		$c = array_merge( $c, OIP_Content::public_config() );
 		if ( $s['apply_fields'] ) { $c['applyFields'] = json_decode( $s['apply_fields'], true ); }
 		if ( ! $s['demo_mode'] ) { $c['api'] = esc_url_raw( rest_url( 'open-intern-portal/v1' ) ); }
 		return $c;

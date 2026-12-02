@@ -16,6 +16,7 @@ define( 'OIP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OIP_URL', plugin_dir_url( __FILE__ ) );
 
 require_once OIP_DIR . 'includes/class-oip-db.php';
+require_once OIP_DIR . 'includes/class-oip-content.php';
 require_once OIP_DIR . 'includes/class-oip-settings.php';
 require_once OIP_DIR . 'includes/class-oip-rest.php';
 require_once OIP_DIR . 'includes/class-oip-shortcode.php';
