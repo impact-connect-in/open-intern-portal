@@ -5,8 +5,8 @@
  * Version: 0.1.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * License: MIT
- * License URI: https://opensource.org/licenses/MIT
+ * License: GPL-3.0
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: impact-connect-intern-portal
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
