@@ -5,8 +5,8 @@ Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 0.1.0
-License: MIT
-License URI: https://opensource.org/licenses/MIT
+License: GPL-3.0
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 A free internship module: interns apply and log daily work, colleges and admins review, and certificates are issued. Logins use an email code.
 
