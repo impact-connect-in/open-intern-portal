@@ -7,7 +7,7 @@ Two ways to run it, same screens:
 | Way | For | Folder |
 |---|---|---|
 | **Standalone** (Cloudflare Worker + D1 database) | Any website: plain HTML, React, Angular, Next.js, Cloudflare Pages | [`standalone/`](standalone) |
-| **WordPress plugin** | WordPress sites, shortcode `[icip_intern_portal]` | [`wordpress-plugin/`](wordpress-plugin) |
+| **WordPress plugin** ([free on WordPress.org](https://wordpress.org/plugins/impact-connect-intern-portal/)) | WordPress sites, shortcode `[icip_intern_portal]` | [`wordpress-plugin/`](wordpress-plugin) |
 
 ![Login screen, light and dark, 390 px wide](screenshots/login.png)
 
